@@ -1,75 +1,34 @@
-# React + TypeScript + Vite
+# GymOS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+واجهة عربية وإنجليزية مع الوضعين الداكن والفاتح لإدارة فروع النادي واستقبال تقييمات الزوار باستخدام Firebase، وروابط التواصل في التذييل.
 
-Currently, two official plugins are available:
+## التشغيل
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. ثبّت الاعتماديات باستخدام `npm install`.
+2. انسخ `.env.example` إلى `.env.local` وأكمل بيانات تطبيق الويب من إعدادات Firebase.
+3. فعّل **Cloud Firestore** و**Email/Password Authentication** في مشروع Firebase.
+4. انشر `firestore.rules` والفهارس باستخدام Firebase CLI: `firebase deploy --only firestore:rules,firestore:indexes`.
+5. أنشئ حساب الإدارة من Firebase Authentication، ثم أنشئ في Firestore مستندًا في `users/{uid}` يحتوي:
 
-## React Compiler
+   ```json
+   { "role": "owner" }
+   ```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+   استبدل `{uid}` بمعرّف حساب المدير. إنشاء أول مالك يتم من Firebase Console؛ لا يستطيع المستخدم منح نفسه صلاحيات.
+6. شغّل `npm run dev`، ثم افتح `/admin` وأضف الفروع.
 
-## Expanding the ESLint configuration
+الأدوار المدعومة:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- `owner` و`admin`: إضافة الفروع وإدارة التقييمات.
+- `moderator`: مراجعة التقييمات ونشرها أو رفضها.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## التقييمات العامة
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+يمكن لأي زائر إرسال تقييم دون حساب. يتضمن التقييم تجربة النادي العامة، الكوتش، الأجهزة، السبلمنتس، المرافق، النظافة، المعاملة، الزحمة، والسعر مقابل الخدمة. تُحفظ التقييمات بحالة `pending` ولا تظهر للعامة إلا بعد موافقة الإدارة.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+قواعد Firestore تتحقق من الحقول والمدى الرقمي للتقييمات، لكنها **لا توفر تحديدًا لمعدل الإرسال**؛ الإرسال العام قد يتعرض للرسائل المزعجة. فعّل Firebase App Check باستخدام `VITE_FIREBASE_APPCHECK_SITE_KEY` وفرضه من Firebase Console. للإنتاج، يوصى بنقل إنشاء التقييم إلى Cloud Function تضيف تحديدًا للمعدل ومكافحة إساءة الاستخدام.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## التحقق
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-
+- `npm run build`
+- `npm run lint`
