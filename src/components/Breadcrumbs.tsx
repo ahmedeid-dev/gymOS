@@ -1,67 +1,63 @@
 import {
   Box,
-  Button,
-  Link,
+  Link as MuiLink,
   Breadcrumbs as MuiBreadcrumbs,
   Typography,
-  alpha,
 } from '@mui/material';
-import type { MouseEvent } from 'react';
+import type { ReactNode } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 
-function handleClick(event: MouseEvent<HTMLDivElement, MouseEvent>) {
-  event.preventDefault();
-  console.info('You clicked a breadcrumb.');
+export interface BreadcrumbItem {
+  label: string;
+  to?: string;
 }
 
 export default function Breadcrumbs({
-  icons
+  items,
+  actions,
 }: {
-  icons: any[]
+  items: BreadcrumbItem[];
+  actions?: ReactNode;
 }) {
   return (
     <Box
-      sx={(theme) => ({
-        backgroundColor: alpha(theme.palette.primary.main, 1),
-        padding: theme.spacing(2),
-        position: "sticky",
-        width: "100%",
-        top: 0,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        "&  *": {
-          margin: theme.spacing(0, 0.5),
-          fontWeight: theme.typography.fontWeightBold,
-          color: theme.palette.primary.contrastText,
-        },
-      })}
-      role="presentation" onClick={handleClick}>
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 2,
+      }}
+    >
       <MuiBreadcrumbs aria-label="breadcrumb">
-        <Link underline="hover" color="inherit" href="/">
-          MUI
-        </Link>
-        <Link
-          underline="hover"
-          color="inherit"
-          href="/material-ui/getting-started/installation/"
-        >
-          Core
-        </Link>
-        <Typography sx={{ color: 'text.primary' }}>Breadcrumbs</Typography>
+        {items.map((item, index) => {
+          const isLast = index === items.length - 1;
+          if (!isLast && item.to) {
+            return (
+              <MuiLink
+                key={`${item.label}-${index}`}
+                component={RouterLink}
+                to={item.to}
+                underline="hover"
+                color="text.secondary"
+                sx={{ fontSize: 14, fontWeight: 500 }}
+              >
+                {item.label}
+              </MuiLink>
+            );
+          }
+          return (
+            <Typography
+              key={`${item.label}-${index}`}
+              color="text.primary"
+              sx={{ fontSize: 14, fontWeight: 700 }}
+            >
+              {item.label}
+            </Typography>
+          );
+        })}
       </MuiBreadcrumbs>
-      <Box sx={{ flexGrow: 1 }} />
-      {icons?.map(({ label, icon, onClick }, index) => (
-        <Button
-          key={index + Math.random()}
-          underline="hover"
-          color="inherit"
-          sx={{ marginRight: 2 }}
-          onClick={onClick}
-        >
-          {label}
-          {icon}
-        </Button>
-      ))}
+      {actions && <Box>{actions}</Box>}
     </Box>
   );
 }
