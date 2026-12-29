@@ -1,222 +1,327 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useState, type ReactNode } from 'react';
 import {
-    ChevronLeft as ChevronLeftIcon,
-    ChevronRight as ChevronRightIcon,
-    Menu as MenuIcon
+  ChevronLeft as ChevronLeftIcon,
+  ChevronRight as ChevronRightIcon,
+  Menu as MenuIcon,
 } from '@mui/icons-material';
 import {
-    Box,
-    CssBaseline,
-    Divider,
-    IconButton,
-    List,
-    ListItem,
-    ListItemButton,
-    ListItemIcon,
-    ListItemText,
-    Drawer as MuiDrawer,
-    Toolbar
+  Alert,
+  AppBar,
+  Box,
+  Button,
+  CircularProgress,
+  Container,
+  CssBaseline,
+  Divider,
+  Drawer,
+  IconButton,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Stack,
+  Toolbar,
+  Tooltip,
+  Typography,
+  useMediaQuery,
 } from '@mui/material';
-import type { AppBarProps as MuiAppBarProps } from '@mui/material/AppBar';
-import MuiAppBar from '@mui/material/AppBar';
-import type { Theme } from '@mui/material/styles';
-import { styled, useTheme } from '@mui/material/styles';
-import type { CSSObject } from '@mui/system';
-import { useState, type ReactNode } from 'react';
+import { useTheme } from '@mui/material/styles';
+import { signOut } from 'firebase/auth';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { auth, db, requireAuth } from '../lib/firebase';
+import { StaffAuthContext, useStaffAuthProvider } from '../lib/useStaffAuth';
 import { PATH } from '../utils/path';
+import Footer from './Footer';
+import LanguageToggle from './LanguageToggle';
 import Navbar from './Navbar';
+import ThemeModeToggle from './ThemeModeToggle';
 
-const _drawerWidth = 240;
+const DRAWER_WIDTH = 240;
+const MINI_DRAWER_WIDTH = 68;
 
-const StyledIcon = styled(FontAwesomeIcon)<{ active: boolean }>(({ theme, active }) => ({
-    color: active ? theme.palette.primary.dark : "inherit",
-    "&:hover": {
-        color: theme.palette.primary.dark,
-    },
-}));
-const openedMixin = (theme: Theme): CSSObject => ({
-    width: _drawerWidth,
-    transition: theme.transitions.create('width', {
-        easing: theme.transitions.easing.sharp,
-        duration: theme.transitions.duration.enteringScreen,
-    }),
-    overflowX: 'hidden',
-});
+export default function MainLayout({ children }: { children?: ReactNode }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [open, setOpen] = useState(!isMobile);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const staff = useStaffAuthProvider();
 
-const closedMixin = (theme: Theme): CSSObject => ({
-    transition: theme.transitions.create('width', {
-        easing: theme.transitions.easing.sharp,
-        duration: theme.transitions.duration.leavingScreen,
-    }),
-    overflowX: 'hidden',
-    width: `calc(${theme.spacing(7)} + 1px)`,
-    [theme.breakpoints.up('sm')]: {
-        width: `calc(${theme.spacing(8)} + 1px)`,
-    },
-});
+  const handleToggleDrawer = () => {
+    if (isMobile) {
+      setMobileOpen((prev) => !prev);
+    } else {
+      setOpen((prev) => !prev);
+    }
+  };
 
-const DrawerHeader = styled('div')(({ theme }) => ({
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    padding: theme.spacing(0, 1),
-    // necessary for content to be below app bar
-    ...theme.mixins.toolbar,
-}));
+  const logout = async () => {
+    try {
+      await signOut(requireAuth());
+      navigate('/admin/login', { replace: true });
+    } catch (error) {
+      console.error('Logout failed', error);
+    }
+  };
 
-interface AppBarProps extends MuiAppBarProps {
-    open?: boolean;
-}
-
-const AppBar = styled(MuiAppBar, {
-    shouldForwardProp: (prop) => prop !== 'open',
-})<AppBarProps>(({ theme }) => ({
-    zIndex: theme.zIndex.drawer + 1,
-    transition: theme.transitions.create(['width', 'margin'], {
-        easing: theme.transitions.easing.sharp,
-        duration: theme.transitions.duration.leavingScreen,
-    }),
-    variants: [
-        {
-            props: ({ open }) => open,
-            style: {
-                marginLeft: _drawerWidth,
-                // width: `calc(100% - ${_drawerWidth}px)`,
-                transition: theme.transitions.create(['width', 'margin'], {
-                    easing: theme.transitions.easing.sharp,
-                    duration: theme.transitions.duration.enteringScreen,
-                }),
-            },
-        },
-    ],
-}));
-
-const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
-    ({ theme }) => ({
-        width: _drawerWidth,
-        flexShrink: 0,
-        whiteSpace: 'nowrap',
-        boxSizing: 'border-box',
-        variants: [
-            {
-                props: ({ open }) => open,
-                style: {
-                    ...openedMixin(theme),
-                    '& .MuiDrawer-paper': openedMixin(theme),
-                },
-            },
-            {
-                props: ({ open }) => !open,
-                style: {
-                    ...closedMixin(theme),
-                    '& .MuiDrawer-paper': closedMixin(theme),
-                },
-            },
-        ],
-    }),
-);
-
-export default function MainLayout({ children }: { children: ReactNode }) {
-    const { t } = useTranslation();
-    const theme = useTheme();
-    const [open, setOpen] = useState<boolean>(false);
-    const handleToggleDrawer: () => void = () => setOpen((prevOpen) => !prevOpen);
-    const navigate = useNavigate();
-    const pathname = useLocation().pathname;
-    const handleDrawerClose: () => void = () => setOpen(false);
-
+  if (!auth || !db) {
     return (
-        <Box sx={{ display: 'flex' }}>
-            <CssBaseline />
-            <AppBar position="fixed" open={open}>
-                <Toolbar>
-                    <IconButton
-                        color="inherit"
-                        aria-label="open drawer"
-                        onClick={handleToggleDrawer}
-                        edge="start"
-                        sx={[
-                            {
-                                marginRight: 5,
-                            },
-                            // open && { display: 'none' },
-                        ]}
-                    >
-                        <MenuIcon />
-                    </IconButton>
-                    <Navbar />
-                </Toolbar>
-            </AppBar>
-            <Drawer variant="permanent" open={open}>
-                <DrawerHeader>
-                    <IconButton onClick={handleDrawerClose}>
-                        {theme.direction === 'rtl' ? <ChevronRightIcon /> : <ChevronLeftIcon />}
-                    </IconButton>
-                </DrawerHeader>
-                <Divider />
-                <List>
-                    {/* {['Inbox', 'Starred', 'Send email', 'Drafts'].map((text, index) => ( */}
-                    {PATH?.map(({ name, path, icon }, index) => (
-                        <><ListItem key={index} disablePadding sx={{ display: 'block' }}>
-                            <ListItemButton
-                                onClick={() => navigate(path)}
-                                sx={[
-                                    {
-                                        minHeight: 48,
-                                        px: 2.5,
-                                    },
-                                    open
-                                        ? {
-                                            justifyContent: 'initial',
-                                        }
-                                        : {
-                                            justifyContent: 'center',
-                                        },
-                                ]}
-                            >
-                                <ListItemIcon
-                                    sx={[
-                                        {
-                                            minWidth: 0,
-                                            justifyContent: 'center',
-                                        },
-                                        open
-                                            ? {
-                                                mr: 3,
-                                            }
-                                            : {
-                                                mr: 'auto',
-                                            },
-                                    ]}
-                                >
-                                    <StyledIcon
-                                        active={pathname === path}
-                                        icon={[icon?.prefix ?? "fas", icon?.name ?? "question"]} />
-                                </ListItemIcon>
-                                <ListItemText
-                                    primary={t(name)}
-                                    sx={[
-                                        open
-                                            ? {
-                                                opacity: 1,
-                                            }
-                                            : {
-                                                opacity: 0,
-                                            },
-                                    ]}
-                                />
-                            </ListItemButton>
-                        </ListItem>
-                            {index === 0 && <Divider />}
-                        </>
-                    ))}
-                </List>
-            </Drawer>
-            <Box component="main" sx={{ flexGrow: 1 }}>
-                {children}
-            </Box>
-        </Box>
+      <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+        <Container maxWidth="sm" sx={{ py: 8, flex: 1 }}>
+          <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+            <LanguageToggle />
+            <ThemeModeToggle />
+          </Stack>
+          <Alert severity="warning">{t('admin.firebaseMissing')}</Alert>
+        </Container>
+        <Footer />
+      </Box>
     );
+  }
+
+  if (staff.loading) {
+    return (
+      <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', bgcolor: 'background.default' }}>
+        <Stack spacing={2} sx={{ alignItems: 'center' }}>
+          <CircularProgress />
+          <Typography color="text.secondary">{t('admin.checkingRole')}</Typography>
+        </Stack>
+      </Box>
+    );
+  }
+
+  if (!staff.user) {
+    return (
+      <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+        <Container maxWidth="sm" sx={{ py: 8, flex: 1 }}>
+          <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+            <LanguageToggle />
+            <ThemeModeToggle />
+          </Stack>
+          <Alert
+            severity="info"
+            action={
+              <Button component={Link} to="/admin/login" color="inherit">
+                {t('admin.loginButton')}
+              </Button>
+            }
+          >
+            {t('admin.loginPrompt')}
+          </Alert>
+        </Container>
+        <Footer />
+      </Box>
+    );
+  }
+
+  if (!staff.role) {
+    return (
+      <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+        <Container maxWidth="sm" sx={{ py: 8, flex: 1 }}>
+          <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+            <LanguageToggle />
+            <ThemeModeToggle />
+          </Stack>
+          <Alert
+            severity="error"
+            action={
+              <Button onClick={logout} color="inherit">
+                {t('common.logout')}
+              </Button>
+            }
+          >
+            {staff.error ? t(staff.error) : t('admin.noPermission')}
+          </Alert>
+        </Container>
+        <Footer />
+      </Box>
+    );
+  }
+
+  const drawerContent = (expanded: boolean) => (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <Toolbar
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: expanded ? 'flex-end' : 'center',
+          px: 1,
+        }}
+      >
+        {!isMobile && (
+          <IconButton onClick={() => setOpen((prev) => !prev)}>
+            {expanded
+              ? theme.direction === 'rtl'
+                ? <ChevronRightIcon />
+                : <ChevronLeftIcon />
+              : theme.direction === 'rtl'
+                ? <ChevronLeftIcon />
+                : <ChevronRightIcon />}
+          </IconButton>
+        )}
+      </Toolbar>
+      <Divider />
+      <List sx={{ px: 1, py: 1.5, flex: 1 }}>
+        {PATH.map(({ labelKey, path, Icon, exact }, index) => {
+          const isActive = exact
+            ? pathname === path
+            : pathname === path || pathname.startsWith(`${path}/`);
+          const label = t(labelKey);
+
+          const button = (
+            <ListItemButton
+              selected={isActive}
+              onClick={() => {
+                navigate(path);
+                if (isMobile) setMobileOpen(false);
+              }}
+              sx={{
+                minHeight: 46,
+                borderRadius: 2,
+                justifyContent: expanded ? 'initial' : 'center',
+                px: expanded ? 2 : 1.5,
+                mb: 0.5,
+                '&.Mui-selected': {
+                  bgcolor: 'primary.main',
+                  color: 'primary.contrastText',
+                  '& .MuiListItemIcon-root': {
+                    color: 'primary.contrastText',
+                  },
+                  '&:hover': {
+                    bgcolor: 'primary.dark',
+                  },
+                },
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  minWidth: 0,
+                  mr: expanded ? 2 : 0,
+                  justifyContent: 'center',
+                  color: isActive ? 'inherit' : 'text.secondary',
+                }}
+              >
+                <Icon />
+              </ListItemIcon>
+              {expanded && (
+                <ListItemText
+                  primary={label}
+                  slotProps={{
+                    primary: {
+                      sx: { fontWeight: isActive ? 700 : 500, fontSize: 14 },
+                    },
+                  }}
+                />
+              )}
+            </ListItemButton>
+          );
+
+          return (
+            <Box key={path}>
+              <ListItem disablePadding sx={{ display: 'block' }}>
+                {expanded ? (
+                  button
+                ) : (
+                  <Tooltip title={label} placement={theme.direction === 'rtl' ? 'left' : 'right'}>
+                    {button}
+                  </Tooltip>
+                )}
+              </ListItem>
+              {index === 0 && <Divider sx={{ my: 1 }} />}
+            </Box>
+          );
+        })}
+      </List>
+    </Box>
+  );
+
+  const currentDrawerWidth = isMobile ? 0 : open ? DRAWER_WIDTH : MINI_DRAWER_WIDTH;
+
+  return (
+    <StaffAuthContext.Provider value={staff}>
+      <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+        <CssBaseline />
+        <AppBar
+          position="fixed"
+          elevation={1}
+          sx={{
+            zIndex: theme.zIndex.drawer + 1,
+          }}
+        >
+          <Toolbar sx={{ gap: 1 }}>
+            <IconButton
+              color="inherit"
+              aria-label="toggle drawer"
+              onClick={handleToggleDrawer}
+              edge="start"
+            >
+              <MenuIcon />
+            </IconButton>
+            <Navbar />
+          </Toolbar>
+        </AppBar>
+
+        {isMobile ? (
+          <Drawer
+            variant="temporary"
+            open={mobileOpen}
+            onClose={() => setMobileOpen(false)}
+            ModalProps={{ keepMounted: true }}
+            sx={{
+              '& .MuiDrawer-paper': {
+                width: DRAWER_WIDTH,
+                boxSizing: 'border-box',
+              },
+            }}
+          >
+            {drawerContent(true)}
+          </Drawer>
+        ) : (
+          <Drawer
+            variant="permanent"
+            sx={{
+              width: currentDrawerWidth,
+              flexShrink: 0,
+              whiteSpace: 'nowrap',
+              transition: theme.transitions.create('width', {
+                easing: theme.transitions.easing.sharp,
+                duration: theme.transitions.duration.enteringScreen,
+              }),
+              '& .MuiDrawer-paper': {
+                width: currentDrawerWidth,
+                overflowX: 'hidden',
+                boxSizing: 'border-box',
+                transition: theme.transitions.create('width', {
+                  easing: theme.transitions.easing.sharp,
+                  duration: theme.transitions.duration.enteringScreen,
+                }),
+              },
+            }}
+          >
+            {drawerContent(open)}
+          </Drawer>
+        )}
+
+        <Box
+          component="main"
+          sx={{
+            flexGrow: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            minWidth: 0,
+            pt: 8,
+          }}
+        >
+          <Box sx={{ flex: 1, p: { xs: 2, md: 3 } }}>
+            {children ?? <Outlet />}
+          </Box>
+          <Footer />
+        </Box>
+      </Box>
+    </StaffAuthContext.Provider>
+  );
 }
