@@ -1,160 +1,160 @@
+import { useState, type MouseEvent } from 'react';
 import {
-    Adb as AdbIcon,
-    Menu as MenuIcon
-} from '@mui/icons-material';
-import {
-    Avatar,
-    Box,
-    IconButton,
-    Menu,
-    MenuItem,
-    Stack,
-    Toolbar,
-    Tooltip,
-    Typography
+  Avatar,
+  Box,
+  Divider,
+  IconButton,
+  ListItemIcon,
+  Menu,
+  MenuItem,
+  Stack,
+  Tooltip,
+  Typography,
 } from '@mui/material';
 import {
-    useState,
-    type MouseEvent
-} from 'react';
+  Home as HomeIcon,
+  Logout as LogoutIcon,
+  Settings as SettingsIcon,
+} from '@mui/icons-material';
+import { signOut } from 'firebase/auth';
+import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from 'react-router-dom';
+import logoUrl from '../assets/Logo.webp';
+import { requireAuth } from '../lib/firebase';
+import { useStaffAuth } from '../lib/useStaffAuth';
+import LanguageToggle from './LanguageToggle';
+import ThemeModeToggle from './ThemeModeToggle';
 
-const pages: string[] = ['Products', 'Pricing', 'Blog'];
-const settings: string[] = ['Profile', 'Account', 'Dashboard', 'Logout'];
+export default function Navbar() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const staff = useStaffAuth();
+  const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
 
-function Navbar() {
-    const [anchorElNav, setAnchorElNav] = useState<null | HTMLElement>(null);
-    const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
+  const handleOpenUserMenu = (event: MouseEvent<HTMLElement>) => {
+    setAnchorElUser(event.currentTarget);
+  };
 
-    const handleOpenNavMenu = (event: MouseEvent<HTMLElement>) =>
-        setAnchorElNav(event.currentTarget);
+  const handleCloseUserMenu = () => setAnchorElUser(null);
 
-    const handleOpenUserMenu = (event: MouseEvent<HTMLElement>) =>
-        setAnchorElUser(event.currentTarget);
+  const handleLogout = async () => {
+    handleCloseUserMenu();
+    try {
+      await signOut(requireAuth());
+      navigate('/admin/login', { replace: true });
+    } catch (error) {
+      console.error('Logout failed', error);
+    }
+  };
 
-    const handleCloseNavMenu = () => setAnchorElNav(null);
+  const initial = staff.user?.email?.charAt(0).toUpperCase() || 'G';
 
-    const handleCloseUserMenu = () => setAnchorElUser(null);
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        width: '100%',
+        gap: 1,
+      }}
+    >
+      <Stack
+        component={Link}
+        to="/admin"
+        direction="row"
+        spacing={1.25}
+        sx={{
+          alignItems: 'center',
+          textDecoration: 'none',
+          color: 'inherit',
+        }}
+      >
+        <Box
+          component="img"
+          src={logoUrl}
+          alt="GymOS"
+          sx={{ width: 32, height: 32, borderRadius: 1.5, objectFit: 'cover' }}
+        />
+        <Typography
+          variant="h6"
+          noWrap
+          sx={{ fontWeight: 800, letterSpacing: 0.5 }}
+        >
+          GymOS
+        </Typography>
+      </Stack>
 
-    return (
-        <Toolbar
-            sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                width: '100%'
-            }}
-            disableGutters>
-            <Stack
-                sx={{
-                    alignItems: "center"
-                }}
-                direction={"row"}
-                spacing={2}>
-                <AdbIcon sx={{
-                    display: { xs: 'none', md: 'flex' },
-                    mr: 1
-                }} />
-                <Typography
-                    variant="h6"
-                    noWrap
-                    component="a"
-                    href="#app-bar-with-responsive-menu"
-                    sx={{
-                        mr: 2,
-                        display: { xs: 'none', md: 'flex' },
-                        fontFamily: 'monospace',
-                        fontWeight: 700,
-                        letterSpacing: '.3rem',
-                        color: 'inherit',
-                        textDecoration: 'none',
-                    }}
-                >
-                    LOGO
-                </Typography>
-            </Stack>
-
-            <Box sx={{ flexGrow: 1, display: { xs: 'flex', md: 'none' } }}>
-                <IconButton
-                    size="large"
-                    aria-label="account of current user"
-                    aria-controls="menu-appbar"
-                    aria-haspopup="true"
-                    onClick={handleOpenNavMenu}
-                    color="inherit"
-                >
-                    <MenuIcon />
-                </IconButton>
-                <Menu
-                    id="menu-appbar"
-                    anchorEl={anchorElNav}
-                    anchorOrigin={{
-                        vertical: 'bottom',
-                        horizontal: 'left',
-                    }}
-                    keepMounted
-                    transformOrigin={{
-                        vertical: 'top',
-                        horizontal: 'left',
-                    }}
-                    open={Boolean(anchorElNav)}
-                    onClose={handleCloseNavMenu}
-                    sx={{ display: { xs: 'block', md: 'none' } }}
-                >
-                    {pages.map((page) => (
-                        <MenuItem key={page} onClick={handleCloseNavMenu}>
-                            <Typography sx={{ textAlign: 'center' }}>{page}</Typography>
-                        </MenuItem>
-                    ))}
-                </Menu>
-            </Box>
-            <AdbIcon sx={{ display: { xs: 'flex', md: 'none' }, mr: 1 }} />
-            <Typography
-                variant="h5"
-                noWrap
-                component="a"
-                href="#app-bar-with-responsive-menu"
-                sx={{
-                    mr: 2,
-                    display: { xs: 'flex', md: 'none' },
-                    flexGrow: 1,
-                    fontFamily: 'monospace',
-                    fontWeight: 700,
-                    letterSpacing: '.3rem',
-                    color: 'inherit',
-                    textDecoration: 'none',
-                }}
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <LanguageToggle />
+        <ThemeModeToggle />
+        <Tooltip title={staff.user?.email || t('nav.settings')}>
+          <IconButton onClick={handleOpenUserMenu} sx={{ p: 0.25 }}>
+            <Avatar
+              sx={{
+                width: 34,
+                height: 34,
+                bgcolor: 'secondary.main',
+                fontSize: 15,
+                fontWeight: 700,
+              }}
             >
-                LOGO
-            </Typography>
-            <Box sx={{ flexGrow: 0 }}>
-                <Tooltip title="Open settings">
-                    <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                        <Avatar alt="Remy Sharp" src="/static/images/avatar/2.jpg" />
-                    </IconButton>
-                </Tooltip>
-                <Menu
-                    sx={{ mt: '45px' }}
-                    id="menu-appbar"
-                    anchorEl={anchorElUser}
-                    anchorOrigin={{
-                        vertical: 'top',
-                        horizontal: 'right',
-                    }}
-                    keepMounted
-                    transformOrigin={{
-                        vertical: 'top',
-                        horizontal: 'right',
-                    }}
-                    open={Boolean(anchorElUser)}
-                    onClose={handleCloseUserMenu}
-                >
-                    {settings.map((setting) => (
-                        <MenuItem key={setting} onClick={handleCloseUserMenu}>
-                            <Typography sx={{ textAlign: 'center' }}>{setting}</Typography>
-                        </MenuItem>
-                    ))}
-                </Menu>
+              {initial}
+            </Avatar>
+          </IconButton>
+        </Tooltip>
+        <Menu
+          sx={{ mt: '45px' }}
+          anchorEl={anchorElUser}
+          anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          open={Boolean(anchorElUser)}
+          onClose={handleCloseUserMenu}
+        >
+          {staff.user && (
+            <Box sx={{ px: 2, py: 1 }}>
+              <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                {staff.user.email}
+              </Typography>
+              {staff.role && (
+                <Typography variant="caption" color="text.secondary">
+                  {t(`roles.${staff.role}`)}
+                </Typography>
+              )}
             </Box>
-        </Toolbar>
-    );
+          )}
+          <Divider />
+          <MenuItem
+            onClick={() => {
+              handleCloseUserMenu();
+              navigate('/');
+            }}
+          >
+            <ListItemIcon>
+              <HomeIcon fontSize="small" />
+            </ListItemIcon>
+            {t('common.backHome')}
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              handleCloseUserMenu();
+              navigate('/admin/settings');
+            }}
+          >
+            <ListItemIcon>
+              <SettingsIcon fontSize="small" />
+            </ListItemIcon>
+            {t('nav.settings')}
+          </MenuItem>
+          <Divider />
+          <MenuItem onClick={handleLogout}>
+            <ListItemIcon>
+              <LogoutIcon fontSize="small" color="error" />
+            </ListItemIcon>
+            <Typography color="error.main">{t('common.logout')}</Typography>
+          </MenuItem>
+        </Menu>
+      </Stack>
+    </Box>
+  );
 }
-export default Navbar;
