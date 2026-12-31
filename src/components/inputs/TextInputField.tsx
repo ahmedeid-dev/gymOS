@@ -4,6 +4,7 @@ import {
 } from '@mui/material';
 import { inputBaseClasses } from '@mui/material/InputBase';
 import { Controller } from 'react-hook-form';
+import type { Control, FieldValues } from 'react-hook-form';
 
 export default function TextInputField({
     label,
@@ -16,7 +17,7 @@ export default function TextInputField({
 }: {
     label: string;
     name: string;
-    control: any;
+    control: Control<FieldValues>;
     loading?: boolean;
     required?: boolean;
     disabled?: boolean;
