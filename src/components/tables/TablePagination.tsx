@@ -1,42 +1,38 @@
 import { TablePagination as MuiTablePagination } from '@mui/material';
-import {
-    type ChangeEvent,
-    type MouseEvent,
-    useState
-} from 'react';
-export default function TablePagination() {
-    const [page, setPage] = useState<number>(2);
-    const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+import type { ChangeEvent, MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 
-    const handleChangePage = (
-        event: MouseEvent<HTMLButtonElement> | null,
-        newPage: number,
-    ) => {
-        setPage(newPage);
-    };
+export interface TablePaginationProps {
+  count?: number;
+  page?: number;
+  rowsPerPage?: number;
+  onPageChange?: (_event: MouseEvent<HTMLButtonElement> | null, _newPage: number) => void;
+  onRowsPerPageChange?: (_event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+}
 
-    const handleChangeRowsPerPage = (
-        event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-    };
+export default function TablePagination({
+  count = 0,
+  page = 0,
+  rowsPerPage = 10,
+  onPageChange = () => undefined,
+  onRowsPerPageChange,
+}: TablePaginationProps) {
+  const { t } = useTranslation();
 
-    return (
-        <MuiTablePagination
-            sx={theme => ({
-                position: "sticky",
-                bottom: 0,
-                backgroundColor: theme.palette.primary.main,
-                borderTop: `1px solid ${theme.palette.divider}`,
-                zIndex: 9,
-            })}
-            component="div"
-            count={100}
-            page={page}
-            onPageChange={handleChangePage}
-            rowsPerPage={rowsPerPage}
-            onRowsPerPageChange={handleChangeRowsPerPage}
-        />
-    );
+  return (
+    <MuiTablePagination
+      sx={(theme) => ({
+        backgroundColor: theme.palette.background.paper,
+        borderTop: `1px solid ${theme.palette.divider}`,
+      })}
+      component="div"
+      count={count}
+      page={page}
+      rowsPerPage={rowsPerPage}
+      rowsPerPageOptions={[5, 10, 25, 50]}
+      labelRowsPerPage={t('common.rowsPerPage')}
+      onPageChange={onPageChange}
+      onRowsPerPageChange={onRowsPerPageChange}
+    />
+  );
 }
