@@ -1,68 +1,89 @@
-import { Box } from "@mui/material";
-import { useState } from "react";
-import Breadcrumbs from "../Breadcrumbs";
-import Footer from "../Footer";
-import EmptyTable from "../tables/EmptyTable";
+import {
+  Alert,
+  Box,
+  CircularProgress,
+  Paper,
+  Stack,
+  Typography,
+} from '@mui/material';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import Breadcrumbs, { type BreadcrumbItem } from '../Breadcrumbs';
+import EmptyTable from '../tables/EmptyTable';
 
 export default function ListWrapper({
-    children,
-    isEmpty = false,
+  title,
+  subtitle,
+  breadcrumbs,
+  actions,
+  toolbar,
+  isEmpty = false,
+  emptyMessage,
+  emptyAction,
+  loading = false,
+  error,
+  children,
 }: {
-    children: React.ReactNode;
-    isEmpty?: boolean;
+  title?: string;
+  subtitle?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  actions?: ReactNode;
+  toolbar?: ReactNode;
+  isEmpty?: boolean;
+  emptyMessage?: string;
+  emptyAction?: ReactNode;
+  loading?: boolean;
+  error?: string;
+  children: ReactNode;
 }) {
+  const { t } = useTranslation();
 
-    const [openDrawer, setOpenDrawer] = useState(true);
-    const toggleDrawer = () => setOpenDrawer(prevOpen => !prevOpen);
-    const icons = [
-        {
-            label: "Toggle",
-            icon: <i className="fa fa-home" />,
-            onClick: () => toggleDrawer(),
-        },
-        {
-            label: "Users",
-            icon: <i className="fa fa-user" />,
-            onClick: () => console.log("user clicked"),
-            href: "/users",
-        }
-    ];
-    return (
-        <Box
-            sx={{
-                pt: 9,
-                display: "flex",
-                flexDirection: "column",
-                height: "100dvh",
-            }}
+  return (
+    <Stack spacing={2.5} sx={{ width: '100%' }}>
+      {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+
+      {(title || actions) && (
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={2}
+          sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' } }}
         >
-            <Box sx={{ pb: 2 }}>
-                <Breadcrumbs
-                    icons={icons}
-                />
-            </Box>
+          <Box>
+            {title && (
+              <Typography variant="h4" sx={{ fontWeight: 800 }}>
+                {title}
+              </Typography>
+            )}
+            {subtitle && (
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                {subtitle}
+              </Typography>
+            )}
+          </Box>
+          {actions && <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>{actions}</Stack>}
+        </Stack>
+      )}
 
-            <Box
-                sx={{
-                    display: "flex",
-                    flex: 1,
-                    overflow: "hidden",
-                    position: "relative",
-                    flexGrow: 1,
-                }}
-            >
+      {error && <Alert severity="error">{error}</Alert>}
 
-                {/* {openDrawer && <FiltersDrawer
-                    openDrawer={!!openDrawer}
-                >
-                    <TextInputField />
-                </FiltersDrawer>} */}
+      {toolbar && (
+        <Paper variant="outlined" sx={{ p: 2, borderRadius: 2.5 }}>
+          {toolbar}
+        </Paper>
+      )}
 
-                {isEmpty ? (
-                    <EmptyTable />
-                ) : children}
-            </Box>
-            <Footer />
-        </Box>
-    )
+      <Paper variant="outlined" sx={{ borderRadius: 2.5, overflow: 'hidden' }}>
+        {loading ? (
+          <Stack spacing={2} sx={{ py: 8, alignItems: 'center' }}>
+            <CircularProgress />
+            <Typography color="text.secondary">{t('common.loading')}</Typography>
+          </Stack>
+        ) : isEmpty ? (
+          <EmptyTable message={emptyMessage} action={emptyAction} />
+        ) : (
+          children
+        )}
+      </Paper>
+    </Stack>
+  );
 }
