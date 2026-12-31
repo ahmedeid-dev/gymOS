@@ -8,12 +8,17 @@ import {
     TableRow
 } from '@mui/material';
 
+interface TableHeader {
+    name: string;
+    className?: string;
+}
+
 export default function MainTable({
     TableHeaderArray,
     TableBody,
     TablePagination,
 }: {
-    TableHeaderArray?: any[];
+    TableHeaderArray?: TableHeader[];
     TableBody?: React.ReactNode;
     TablePagination?: React.ReactNode;
 }) {
@@ -47,7 +52,7 @@ export default function MainTable({
                                 position: "sticky",
                                 top: 0,
                                 zIndex: 10,
-                                backgroundColor: "#f5f5f5",
+                                backgroundColor: "background.paper",
                                 textTransform: "capitalize",
                             }
                         }}>
@@ -70,7 +75,7 @@ export default function MainTable({
                         <TableRow sx={{
                             position: "sticky",
                             bottom: 0,
-                            backgroundColor: "#f5f5f5",
+                            backgroundColor: "background.paper",
                             zIndex: 9,
                         }}>
                             <TableCell colSpan={60} sx={{ padding: 0 }}>
