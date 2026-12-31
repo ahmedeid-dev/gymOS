@@ -1,74 +1,56 @@
-import type { IconName, IconPrefix } from "@fortawesome/fontawesome-svg-core";
+import type { SvgIconComponent } from '@mui/icons-material';
+import {
+  Calculate as CalculateIcon,
+  CardMembership as CardMembershipIcon,
+  Dashboard as DashboardIcon,
+  FitnessCenter as FitnessCenterIcon,
+  Groups as GroupsIcon,
+  Settings as SettingsIcon,
+  Sports as SportsIcon,
+} from '@mui/icons-material';
 
-interface Icon {
-    name: string;
-    path: string;
-    icon: {
-        name: IconName;
-        prefix: IconPrefix;
-    };
+export interface NavItem {
+  labelKey: string;
+  path: string;
+  Icon: SvgIconComponent;
+  exact?: boolean;
 }
-export const PATH: Icon[] = [
-    {
-        name: 'Dashboard',
-        path: '/admin',
-        icon: {
-            name: "tachometer-alt",
-            prefix: "fas",
-        }
-    },
-    // ! couches
-    {
-        name: 'Couches',
-        path: '/admin/couches',
-        icon: {
-            name: "person-running",
-            prefix: "fas",
-        },
-    },
-    // ! clients
-    {
-        name: 'Clients',
-        path: '/admin/clients',
-        icon: {
-            name: "user-friends",
-            prefix: "fas",
-        },
-    },
-    // ! exercises
-    {
-        name: 'Exercises',
-        path: '/admin/exercises',
-        icon: {
-            name: "dumbbell",
-            prefix: "fas",
-        },
-    },
-    // ! subscriptions
-    {
-        name: 'Subscriptions',
-        path: '/admin/subscriptions',
-        icon: {
-            name: "bell",
-            prefix: "fas",
-        },
-    },
-    // ! tools
-    {
-        name: 'Tools',
-        path: '/admin/tools',
-        icon: {
-            name: "tools",
-            prefix: "fas",
-        },
-    },
-    // ! settings
-    {
-        name: 'Settings',
-        path: '/admin/settings',
-        icon: {
-            name: "cog",
-            prefix: "fas",
-        },
-    },
+
+export const PATH: NavItem[] = [
+  {
+    labelKey: 'nav.dashboard',
+    path: '/admin',
+    Icon: DashboardIcon,
+    exact: true,
+  },
+  {
+    labelKey: 'nav.couches',
+    path: '/admin/couches',
+    Icon: SportsIcon,
+  },
+  {
+    labelKey: 'nav.clients',
+    path: '/admin/clients',
+    Icon: GroupsIcon,
+  },
+  {
+    labelKey: 'nav.exercises',
+    path: '/admin/exercises',
+    Icon: FitnessCenterIcon,
+  },
+  {
+    labelKey: 'nav.subscriptions',
+    path: '/admin/subscriptions',
+    Icon: CardMembershipIcon,
+  },
+  {
+    labelKey: 'nav.tools',
+    path: '/admin/tools',
+    Icon: CalculateIcon,
+  },
+  {
+    labelKey: 'nav.settings',
+    path: '/admin/settings',
+    Icon: SettingsIcon,
+  },
 ];
